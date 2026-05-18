@@ -1,0 +1,10 @@
+artifact_location: file:///Users/avant/Desktop/healthcare-fraud-detection/notebooks/mlruns/967356736576013306/models/m-c9d733e94eb14faabafd9117d2bf5a9b/artifacts
+creation_timestamp: 1779066125686
+experiment_id: '967356736576013306'
+last_updated_timestamp: 1779066127645
+model_id: m-c9d733e94eb14faabafd9117d2bf5a9b
+model_type: null
+name: model
+source_run_id: 5bb4d0209e1a468a951b596dd6b6a44f
+status: 2
+status_message: null

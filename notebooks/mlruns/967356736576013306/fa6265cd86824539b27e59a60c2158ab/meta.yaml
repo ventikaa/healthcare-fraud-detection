@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/avant/Desktop/healthcare-fraud-detection/notebooks/mlruns/967356736576013306/fa6265cd86824539b27e59a60c2158ab/artifacts
+end_time: 1779066140778
+entry_point_name: ''
+experiment_id: '967356736576013306'
+lifecycle_stage: active
+run_id: fa6265cd86824539b27e59a60c2158ab
+run_name: tune_2
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1779066132252
+status: 3
+tags: []
+user_id: avant

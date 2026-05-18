@@ -1,0 +1,22 @@
+artifact_path: file:///Users/avant/Desktop/healthcare-fraud-detection/notebooks/mlruns/967356736576013306/models/m-c9d733e94eb14faabafd9117d2bf5a9b/artifacts
+flavors:
+  python_function:
+    data: model.xgb
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.xgboost
+    python_version: 3.9.6
+  xgboost:
+    code: null
+    data: model.xgb
+    model_class: xgboost.sklearn.XGBClassifier
+    model_format: xgb
+    xgb_version: 1.7.6
+mlflow_version: 3.1.4
+model_id: m-c9d733e94eb14faabafd9117d2bf5a9b
+model_size_bytes: 112933
+model_uuid: m-c9d733e94eb14faabafd9117d2bf5a9b
+prompts: null
+run_id: 5bb4d0209e1a468a951b596dd6b6a44f
+utc_time_created: '2026-05-18 01:02:05.693659'
