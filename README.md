@@ -4,146 +4,30 @@ End-to-end ML pipeline for detecting fraudulent Medicare Part D prescribers. Use
 
 **Live API:** `https://0ertnm6wy2.execute-api.us-east-1.amazonaws.com`
 
----
+Built a healthcare claims fraud detection pipeline from scratch over the past few weeks. Here's what it does and what I learned.
 
-## What it does
+**The problem:** Medicare pays out billions in fraudulent claims every year. The OIG maintains a public list of excluded providers — but cross-referencing 26M claims rows against it manually doesn't scale.
 
-Takes a Medicare prescriber's NPI and their billing patterns, returns a fraud probability score and an explanation of which features drove the flag. Built to be auditable — every prediction comes with SHAP values showing exactly why the model made its decision.
+**What I built:**
 
----
+A full end-to-end ML pipeline:
+- Loaded the CMS Medicare Part D 2022 dataset (26M rows) and joined it against the OIG LEIE exclusions list on NPI to create fraud labels
+- Engineered 37 features per provider — claim volume stats, cost ratios, opioid prescription rates, and deviation from specialty medians (e.g. how much does this cardiologist's avg cost per claim differ from other cardiologists?)
+- Trained an XGBoost classifier with scale_pos_weight to handle the heavy class imbalance (~0.5% fraud rate)
+- Added SHAP explainability so every fraud flag comes with a human-readable reason — because any system used in healthcare investigations needs to be auditable
+- Deployed as a FastAPI app on AWS Lambda behind API Gateway — live endpoint, 330ms cold start
 
-## Architecture
+**What I learned:**
 
-```
-CMS Medicare Data (26M rows)
-        +
-OIG LEIE Exclusions List
-        |
-        v
-   Pandas EDA
-   (sampled, local)
-        |
-        v
-Feature Engineering
-(37 features — ratios, specialty
-deviation, opioid flags, target encoding)
-        |
-        v
-XGBoost Classifier
-+ MLflow experiment tracking
-+ SHAP explainability
-        |
-        v
-FastAPI  →  AWS Lambda  →  API Gateway
-                               |
-                               v
-                        POST /predict
-                    fraud_score + SHAP
-```
+1. PySpark on a MacBook with 26M rows will crash. Repeatedly. The right architecture is develop on a sample locally, run the full pipeline on a cluster. Learned this the hard way.
 
----
+2. Label quality is the hardest problem. The LEIE list only contains providers who were caught. Every uncaught fraudster gets a 0 label — meaning your model is trained on noisy ground truth by definition.
 
-## Model Performance
+3. SHAP isn't optional in healthcare ML. When you're flagging a doctor for fraud investigation, "the model said so" isn't good enough. You need to show your work.
 
-| Metric | Score |
-|---|---|
-| AUC-ROC | see MLflow |
-| Precision | see MLflow |
-| Recall | see MLflow |
-| F1 | see MLflow |
+4. MLflow makes a real difference. Being able to compare 27 hyperparameter combinations with a UI instead of print statements saved a lot of time.
 
-Class imbalance: ~0.5% fraud rate — handled with `scale_pos_weight` in XGBoost.
+GitHub: https://github.com/ventikaa/healthcare-fraud-detection
+Live API: https://0ertnm6wy2.execute-api.us-east-1.amazonaws.com/health
 
----
-
-## API Usage
-
-**Health check:**
-```bash
-curl https://0ertnm6wy2.execute-api.us-east-1.amazonaws.com/health
-```
-
-**Predict:**
-```bash
-curl -X POST https://0ertnm6wy2.execute-api.us-east-1.amazonaws.com/predict \
-  -H "Content-Type: application/json" \
-  -d '{
-    "npi": "1234567890",
-    "features": {
-      "total_claims_sum": 1500,
-      "total_drug_cost_sum": 45000,
-      "avg_cost_per_claim": 30,
-      "opioid_claim_rate": 0.45,
-      "dev_cost_per_claim": 2.3
-    }
-  }'
-```
-
-**Response:**
-```json
-{
-  "npi": "1234567890",
-  "fraud_score": 0.34,
-  "risk_level": "LOW",
-  "top_shap_features": [
-    {
-      "feature": "avg_days_per_claim",
-      "shap_value": 0.2575,
-      "direction": "fraud",
-      "raw_value": 27.33
-    }
-  ]
-}
-```
-
-Risk levels: `LOW` (< 0.40) · `MEDIUM` (0.40–0.75) · `HIGH` (> 0.75)
-
----
-
-## Latency
-
-| | Time |
-|---|---|
-| Cold start | ~330ms |
-| Warm inference | ~1.3s |
-
----
-
-## Project Structure
-
-```
-notebooks/
-    week1_eda.ipynb                  — EDA, LEIE join, 5 plots
-    week2_feature_engineering.ipynb  — 37 features
-    phase3_model_training.ipynb      — XGBoost + MLflow
-    phase4_shap.ipynb                — SHAP explainability
-
-scripts/
-    feature_engineering.py           — full feature pipeline
-    deploy.sh                        — AWS deployment
-
-app.py                               — FastAPI app
-Dockerfile                           — Lambda container
-docs/features.md                     — feature dictionary
-```
-
----
-
-## Setup
-
-```bash
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-Data goes in `data/raw/` — see notebook comments for download links. Raw data is gitignored.
-
----
-
-## Data
-
-- **CMS Medicare Part D 2022** — 26M rows, provider-drug level. Public dataset from data.cms.gov.
-- **OIG LEIE** — List of Excluded Individuals/Entities. Ground truth fraud labels. Updated monthly at oig.hhs.gov.
-
-Note: EDA and feature engineering run on a sampled subset locally. Full pipeline designed for a Spark cluster.
+#machinelearning #healthcareai #python #aws #xgboost
